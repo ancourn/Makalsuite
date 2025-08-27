@@ -1,0 +1,39 @@
+apiVersion: v2
+name: kaldrix-suite
+description: A Helm chart for Kaldrix Suite - Enterprise Business Platform
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+home: https://kaldrix.com
+sources:
+  - https://github.com/kaldrix/kaldrix-suite
+keywords:
+  - crm
+  - business
+  - enterprise
+  - multi-tenant
+  - saas
+maintainers:
+  - name: Kaldrix Team
+    email: dev@kaldrix.com
+dependencies:
+  - name: postgresql
+    version: "~12.1.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: postgresql.enabled
+  - name: redis
+    version: "~17.0.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: redis.enabled
+  - name: minio
+    version: "~12.1.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: minio.enabled
+  - name: kafka
+    version: "~25.0.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: kafka.enabled
+  - name: keycloak
+    version: "~18.0.0"
+    repository: "https://charts.bitnami.com/bitnami"
+    condition: keycloak.enabled

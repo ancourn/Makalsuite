@@ -1,0 +1,56 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+
+patchesStrategicMerge:
+  - |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: kaldrix-web
+    spec:
+      replicas: 3
+      template:
+        spec:
+          containers:
+          - name: kaldrix-web
+            resources:
+              limits:
+                cpu: 1000m
+                memory: 1Gi
+              requests:
+                cpu: 500m
+                memory: 512Mi
+            env:
+            - name: NEXT_PUBLIC_ANALYTICS_ID
+              value: "{{ .Values.analytics.id }}"
+  - |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: kaldrix-auth
+    spec:
+      replicas: 3
+      template:
+        spec:
+          containers:
+          - name: kaldrix-auth
+            resources:
+              limits:
+                cpu: 1000m
+                memory: 1Gi
+              requests:
+                cpu: 500m
+                memory: 512Mi
+            env:
+            - name: ENABLE_METRICS
+              value: "true"
+
+configMapGenerator:
+  - name: kaldrix-config
+    behavior: merge
+    literals:
+      - NODE_ENV=production
+      - FRONTEND_URL=https://kaldrix.com
+      - API_URL=https://api.kaldrix.com

@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: kaldrix-suite
+  labels:
+    name: kaldrix-suite
+    app: kaldrix-suite

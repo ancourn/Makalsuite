@@ -1,141 +1,125 @@
-# 🚀 Welcome to Z.ai Code Scaffold
+# Kaldrix Suite
 
-A modern, production-ready web application scaffold powered by cutting-edge technologies, designed to accelerate your development with [Z.ai](https://chat.z.ai)'s AI-powered coding assistance.
+Enterprise Business Platform - CRM, Mail, Docs, Chat & Workflow Automation
 
-## ✨ Technology Stack
+## Architecture
 
-This scaffold provides a robust foundation built with:
+```
+/kaldrix-suite/
+├─ /apps/
+│  ├─ /web/ → Next.js frontend (dashboard, mail UI, docs viewer)
+│  ├─ /mobile/ → React Native / Flutter app (optional)
+│  └─ /admin/ → Admin console
+├─ /services/
+│  ├─ /auth/ → NestJS Auth service (SSO, JWT, SCIM)
+│  ├─ /crm/ → CRM service (contacts, pipelines)
+│  ├─ /mail/ → Mail service (IMAP/SMTP + webmail API)
+│  ├─ /docs/ → Docs service (file metadata + OnlyOffice/Collabora sync)
+│  ├─ /chat/ → Chat service (channels, presence, notifications)
+│  ├─ /workflow/ → Workflow automation (n8n/custom)
+│  ├─ /connectors/ → 3rd-party adapters (Slack, SAP, Gmail, etc.)
+│  └─ /worker/ → Background jobs (queues, ETL, AI tasks)
+├─ /infra/
+│  ├─ docker-compose.yml
+│  ├─ /k8s/ → Helm charts + k8s manifests
+│  ├─ /terraform/ → IaC starter for cloud infra
+│  └─ /scripts/
+├─ /libs/ → Shared packages (db models, utils, auth-client SDKs)
+└─ .github/ → CI/CD workflows
+```
 
-### 🎯 Core Framework
-- **⚡ Next.js 15** - The React framework for production with App Router
-- **📘 TypeScript 5** - Type-safe JavaScript for better developer experience
-- **🎨 Tailwind CSS 4** - Utility-first CSS framework for rapid UI development
+## Quick Start
 
-### 🧩 UI Components & Styling
-- **🧩 shadcn/ui** - High-quality, accessible components built on Radix UI
-- **🎯 Lucide React** - Beautiful & consistent icon library
-- **🌈 Framer Motion** - Production-ready motion library for React
-- **🎨 Next Themes** - Perfect dark mode in 2 lines of code
+### Infrastructure
+```bash
+# Start all infrastructure services
+npm run dev:infra
+```
 
-### 📋 Forms & Validation
-- **🎣 React Hook Form** - Performant forms with easy validation
-- **✅ Zod** - TypeScript-first schema validation
-
-### 🔄 State Management & Data Fetching
-- **🐻 Zustand** - Simple, scalable state management
-- **🔄 TanStack Query** - Powerful data synchronization for React
-- **🌐 Axios** - Promise-based HTTP client
-
-### 🗄️ Database & Backend
-- **🗄️ Prisma** - Next-generation Node.js and TypeScript ORM
-- **🔐 NextAuth.js** - Complete open-source authentication solution
-
-### 🎨 Advanced UI Features
-- **📊 TanStack Table** - Headless UI for building tables and datagrids
-- **🖱️ DND Kit** - Modern drag and drop toolkit for React
-- **📊 Recharts** - Redefined chart library built with React and D3
-- **🖼️ Sharp** - High performance image processing
-
-### 🌍 Internationalization & Utilities
-- **🌍 Next Intl** - Internationalization library for Next.js
-- **📅 Date-fns** - Modern JavaScript date utility library
-- **🪝 ReactUse** - Collection of essential React hooks for modern development
-
-## 🎯 Why This Scaffold?
-
-- **🏎️ Fast Development** - Pre-configured tooling and best practices
-- **🎨 Beautiful UI** - Complete shadcn/ui component library with advanced interactions
-- **🔒 Type Safety** - Full TypeScript configuration with Zod validation
-- **📱 Responsive** - Mobile-first design principles with smooth animations
-- **🗄️ Database Ready** - Prisma ORM configured for rapid backend development
-- **🔐 Auth Included** - NextAuth.js for secure authentication flows
-- **📊 Data Visualization** - Charts, tables, and drag-and-drop functionality
-- **🌍 i18n Ready** - Multi-language support with Next Intl
-- **🚀 Production Ready** - Optimized build and deployment settings
-- **🤖 AI-Friendly** - Structured codebase perfect for AI assistance
-
-## 🚀 Quick Start
-
+### Development
 ```bash
 # Install dependencies
 npm install
 
-# Start development server
-npm run dev
+# Start web frontend
+npm run dev:web
 
-# Build for production
-npm run build
-
-# Start production server
-npm start
+# Start auth service
+npm run dev:auth
 ```
 
-Open [http://localhost:3000](http://localhost:3000) to see your application running.
+### Services
+- **Web App**: http://localhost:3000
+- **Auth Service**: http://localhost:3001
+- **Keycloak**: http://localhost:8080
+- **MailHog**: http://localhost:8025
 
-## 🤖 Powered by Z.ai
+## Technology Stack
 
-This scaffold is optimized for use with [Z.ai](https://chat.z.ai) - your AI assistant for:
+### Core Infrastructure
+- **Database**: PostgreSQL with Row-Level Security
+- **Object Storage**: MinIO (S3-compatible)
+- **Message Queue**: Apache Kafka
+- **Identity**: Keycloak (SSO/MFA)
+- **Mail**: MailHog (development SMTP)
 
-- **💻 Code Generation** - Generate components, pages, and features instantly
-- **🎨 UI Development** - Create beautiful interfaces with AI assistance  
-- **🔧 Bug Fixing** - Identify and resolve issues with intelligent suggestions
-- **📝 Documentation** - Auto-generate comprehensive documentation
-- **🚀 Optimization** - Performance improvements and best practices
+### Backend Services
+- **Framework**: NestJS with TypeScript
+- **Authentication**: JWT + OAuth2
+- **Multi-tenancy**: Row-Level Security
+- **API**: RESTful with OpenAPI documentation
 
-Ready to build something amazing? Start chatting with Z.ai at [chat.z.ai](https://chat.z.ai) and experience the future of AI-powered development!
+### Frontend
+- **Framework**: Next.js 15 with App Router
+- **UI**: shadcn/ui + Tailwind CSS
+- **State**: Zustand + TanStack Query
+- **Auth**: NextAuth.js
 
-## 📁 Project Structure
+## Development Environment
 
+### Prerequisites
+- Node.js 18+
+- Docker & Docker Compose
+- PostgreSQL client tools
+
+### Setup
+1. Clone the repository
+2. Run `npm install`
+3. Start infrastructure: `npm run dev:infra`
+4. Start individual services as needed
+
+### Database Management
+```bash
+# Generate Prisma client
+cd apps/web && npm run db:generate
+
+# Push schema changes
+cd apps/web && npm run db:push
+
+# Reset database
+cd apps/web && npm run db:reset
 ```
-src/
-├── app/                 # Next.js App Router pages
-├── components/          # Reusable React components
-│   └── ui/             # shadcn/ui components
-├── hooks/              # Custom React hooks
-└── lib/                # Utility functions and configurations
-```
 
-## 🎨 Available Features & Components
+## API Documentation
 
-This scaffold includes a comprehensive set of modern web development tools:
+API documentation is available via OpenAPI specification in `/docs/openapi.yaml`.
 
-### 🧩 UI Components (shadcn/ui)
-- **Layout**: Card, Separator, Aspect Ratio, Resizable Panels
-- **Forms**: Input, Textarea, Select, Checkbox, Radio Group, Switch
-- **Feedback**: Alert, Toast (Sonner), Progress, Skeleton
-- **Navigation**: Breadcrumb, Menubar, Navigation Menu, Pagination
-- **Overlay**: Dialog, Sheet, Popover, Tooltip, Hover Card
-- **Data Display**: Badge, Avatar, Calendar
+## Security
 
-### 📊 Advanced Data Features
-- **Tables**: Powerful data tables with sorting, filtering, pagination (TanStack Table)
-- **Charts**: Beautiful visualizations with Recharts
-- **Forms**: Type-safe forms with React Hook Form + Zod validation
+- Multi-tenant data isolation with RLS
+- JWT-based authentication
+- OAuth2 integration with Keycloak
+- Rate limiting and request validation
+- Security headers and CORS configuration
 
-### 🎨 Interactive Features
-- **Animations**: Smooth micro-interactions with Framer Motion
-- **Drag & Drop**: Modern drag-and-drop functionality with DND Kit
-- **Theme Switching**: Built-in dark/light mode support
+## Contributing
 
-### 🔐 Backend Integration
-- **Authentication**: Ready-to-use auth flows with NextAuth.js
-- **Database**: Type-safe database operations with Prisma
-- **API Client**: HTTP requests with Axios + TanStack Query
-- **State Management**: Simple and scalable with Zustand
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Submit a pull request
 
-### 🌍 Production Features
-- **Internationalization**: Multi-language support with Next Intl
-- **Image Optimization**: Automatic image processing with Sharp
-- **Type Safety**: End-to-end TypeScript with Zod validation
-- **Essential Hooks**: 100+ useful React hooks with ReactUse for common patterns
+## License
 
-## 🤝 Get Started with Z.ai
-
-1. **Clone this scaffold** to jumpstart your project
-2. **Visit [chat.z.ai](https://chat.z.ai)** to access your AI coding assistant
-3. **Start building** with intelligent code generation and assistance
-4. **Deploy with confidence** using the production-ready setup
-
----
-
-Built with ❤️ for the developer community. Supercharged by [Z.ai](https://chat.z.ai) 🚀
+MIT License - see LICENSE file for details.

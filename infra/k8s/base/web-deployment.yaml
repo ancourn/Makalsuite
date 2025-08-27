@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kaldrix-web
+  namespace: kaldrix-suite
+  labels:
+    app: kaldrix-web
+spec:
+  replicas: {{ .Values.frontend.replicas }}
+  selector:
+    matchLabels:
+      app: kaldrix-web
+  template:
+    metadata:
+      labels:
+        app: kaldrix-web
+    spec:
+      containers:
+      - name: kaldrix-web
+        image: "{{ .Values.frontend.image.repository }}:{{ .Values.frontend.image.tag }}"
+        imagePullPolicy: {{ .Values.frontend.image.pullPolicy }}
+        ports:
+        - containerPort: 3000
+          name: http
+        envFrom:
+        - configMapRef:
+            name: kaldrix-config
+        env:
+        - name: NEXT_PUBLIC_API_URL
+          value: "{{ .Values.api.url }}"
+        resources:
+          {{- toYaml .Values.frontend.resources | nindent 12 }}
+        livenessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 5

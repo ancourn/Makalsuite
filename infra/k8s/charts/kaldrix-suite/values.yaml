@@ -1,0 +1,178 @@
+# Default values for kaldrix-suite.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+
+global:
+  imagePullSecrets: []
+  imageRegistry: ""
+
+# Frontend configuration
+frontend:
+  image:
+    repository: ghcr.io/kaldrix/kaldrix-suite/web
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: 80
+
+# Auth service configuration
+auth:
+  image:
+    repository: ghcr.io/kaldrix/kaldrix-suite/auth
+    tag: "latest"
+    pullPolicy: IfNotPresent
+  replicas: 2
+  service:
+    type: ClusterIP
+    port: 80
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  autoscaling:
+    enabled: false
+    minReplicas: 1
+    maxReplicas: 5
+    targetCPUUtilizationPercentage: 80
+    targetMemoryUtilizationPercentage: 80
+  jwtSecret: "your-super-secret-jwt-key-change-in-production"
+
+# Database configuration
+database:
+  enabled: true
+  password: "kaldrix123"
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: "standard"
+
+# Redis configuration
+redis:
+  enabled: true
+  password: "redis123"
+  persistence:
+    enabled: true
+    size: 5Gi
+    storageClass: "standard"
+
+# MinIO configuration
+minio:
+  enabled: true
+  accessKey: "kaldrix"
+  secretKey: "kaldrix123"
+  bucket: "kaldrix-files"
+  persistence:
+    enabled: true
+    size: 20Gi
+    storageClass: "standard"
+
+# Kafka configuration
+kafka:
+  enabled: true
+  replicaCount: 1
+  persistence:
+    enabled: true
+    size: 10Gi
+    storageClass: "standard"
+  zookeeper:
+    replicaCount: 1
+    persistence:
+      enabled: true
+      size: 5Gi
+      storageClass: "standard"
+
+# Keycloak configuration
+keycloak:
+  enabled: true
+  auth:
+    adminUser: "admin"
+    adminPassword: "admin123"
+  postgresql:
+    enabled: true
+    auth:
+      database: "keycloak"
+      username: "keycloak"
+      password: "keycloak123"
+    persistence:
+      enabled: true
+      size: 5Gi
+      storageClass: "standard"
+
+# Ingress configuration
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "kaldrix.local"
+  issuer: "letsencrypt-prod"
+  tls: true
+
+# Monitoring configuration
+monitoring:
+  enabled: false
+  prometheus:
+    enabled: false
+  grafana:
+    enabled: false
+
+# Logging configuration
+logging:
+  enabled: false
+  elasticsearch:
+    enabled: false
+  kibana:
+    enabled: false
+
+# Security configuration
+security:
+  podSecurityContext:
+    fsGroup: 2000
+  securityContext:
+    runAsUser: 1000
+    runAsNonRoot: true
+    readOnlyRootFilesystem: true
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop:
+        - ALL
+
+# Network policies
+networkPolicy:
+  enabled: false
+
+# Resource quotas
+resourceQuota:
+  enabled: false
+  limits:
+    cpu: "10"
+    memory: "20Gi"
+    requests.cpu: "5"
+    requests.memory: "10Gi"
+
+# Pod disruption budget
+podDisruptionBudget:
+  enabled: false
+  minAvailable: 1
+
+# Service mesh
+serviceMesh:
+  enabled: false
+  istio:
+    enabled: false

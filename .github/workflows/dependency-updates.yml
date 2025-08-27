@@ -1,0 +1,58 @@
+name: Dependency Updates
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # Run every Monday at midnight
+  workflow_dispatch:
+
+jobs:
+  update-dependencies:
+    name: Update Dependencies
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+    
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '18'
+        cache: 'npm'
+    
+    - name: Update frontend dependencies
+      run: |
+        cd apps/web
+        npm update
+        npm audit fix
+        cd ../..
+    
+    - name: Update backend dependencies
+      run: |
+        cd services/auth
+        npm update
+        npm audit fix
+        cd ../..
+    
+    - name: Create Pull Request
+      uses: peter-evans/create-pull-request@v5
+      with:
+        token: ${{ secrets.GITHUB_TOKEN }}
+        commit-message: 'chore: update dependencies'
+        title: 'chore: update dependencies'
+        body: |
+          This PR updates dependencies across all packages.
+          
+          ## Changes
+          - Updated frontend dependencies in `apps/web`
+          - Updated backend dependencies in `services/auth`
+          
+          ## Checklist
+          - [ ] All tests pass
+          - [ ] No breaking changes detected
+          - [ ] Security vulnerabilities addressed
+        branch: 'chore/update-dependencies'
+        delete-branch: true
+        labels: 'dependencies, automated'

@@ -1,0 +1,324 @@
+// This is your Prisma schema file for Kaldrix Suite
+// Multi-tenant architecture with Row-Level Security (RLS)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schema   = "app"
+}
+
+// Tenants - Multi-tenant architecture
+model Tenant {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String
+  domain      String   @unique
+  logoUrl     String?
+  settings    Json?
+  status      TenantStatus @default(ACTIVE)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  users       TenantUser[]
+  contacts    Contact[]
+  companies   Company[]
+  deals       Deal[]
+  emails      Email[]
+  documents   Document[]
+  workflows   Workflow[]
+  
+  @@map("tenants")
+}
+
+enum TenantStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
+// Users - Global user management
+model User {
+  id            String   @id @default(uuid()) @db.Uuid
+  email         String   @unique
+  passwordHash  String
+  firstName     String?
+  lastName      String?
+  avatarUrl     String?
+  isActive      Boolean  @default(true)
+  emailVerified Boolean  @default(false)
+  roles         String[] @default(["user"])
+  lastLoginAt   DateTime?
+  refreshToken  String?
+  metadata      Json?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  tenantUsers   TenantUser[]
+  emails        Email[]
+  
+  @@map("users")
+}
+
+// Tenant-User relationship with roles
+model TenantUser {
+  id          String        @id @default(uuid()) @db.Uuid
+  tenantId    String        @db.Uuid
+  userId      String        @db.Uuid
+  role        TenantUserRole @default(MEMBER)
+  isActive    Boolean       @default(true)
+  permissions String[]?
+  metadata    Json?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relations
+  tenant      Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([tenantId, userId])
+  @@map("tenant_users")
+}
+
+enum TenantUserRole {
+  OWNER
+  ADMIN
+  MEMBER
+  GUEST
+}
+
+// CRM Models
+model Contact {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  firstName   String
+  lastName    String
+  email       String?
+  phone       String?
+  company     String?
+  title       String?
+  status      ContactStatus @default(ACTIVE)
+  tags        String[]?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  deals       Deal[]
+  emails      Email[]
+  
+  @@map("contacts")
+}
+
+enum ContactStatus {
+  ACTIVE
+  INACTIVE
+  LEAD
+  CUSTOMER
+  PARTNER
+}
+
+model Company {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  name        String
+  domain      String?
+  industry    String?
+  size        String?
+  website     String?
+  phone       String?
+  address     Json?
+  status      CompanyStatus @default(ACTIVE)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contacts    Contact[]
+  deals       Deal[]
+  
+  @@map("companies")
+}
+
+enum CompanyStatus {
+  ACTIVE
+  INACTIVE
+  PROSPECT
+  CUSTOMER
+  PARTNER
+}
+
+model Deal {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  name        String
+  value       Float?
+  currency    String   @default("USD")
+  stage       DealStage @default(PROSPECT)
+  status      DealStatus @default(ACTIVE)
+  expectedCloseDate DateTime?
+  actualCloseDate DateTime?
+  description  String?
+  contactId   String?  @db.Uuid
+  companyId   String?  @db.Uuid
+  assignedTo  String?  @db.Uuid
+  tags        String[]?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contact     Contact? @relation(fields: [contactId], references: [id])
+  company     Company? @relation(fields: [companyId], references: [id])
+  
+  @@map("deals")
+}
+
+enum DealStage {
+  PROSPECT
+  QUALIFIED
+  PROPOSAL
+  NEGOTIATION
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum DealStatus {
+  ACTIVE
+  WON
+  LOST
+  ON_HOLD
+  CANCELLED
+}
+
+// Mail Models
+model Email {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  messageId   String   @unique
+  subject     String
+  body        String
+  bodyHtml    String?
+  fromAddress String
+  fromName    String?
+  toAddresses String[]
+  ccAddresses String[]?
+  bccAddresses String[]?
+  inReplyTo   String?
+  threadId    String?
+  folder      String   @default("inbox")
+  labels      String[]?
+  flags       EmailFlag[]
+  attachments String[]?
+  size        Int?
+  headers     Json?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  contact     Contact? @relation(fields: [contactId], references: [id])
+  userId      String?  @db.Uuid
+  user        User?    @relation(fields: [userId], references: [id])
+  
+  @@map("emails")
+}
+
+enum EmailFlag {
+  SEEN
+  ANSWERED
+  FLAGGED
+  DELETED
+  DRAFT
+  RECENT
+}
+
+// Document Models
+model Document {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  name        String
+  type        String
+  size        Int
+  mimeType    String
+  path        String
+  url         String?
+  thumbnail   String?
+  description String?
+  tags        String[]?
+  permissions Json?
+  version     Int      @default(1)
+  isPublic    Boolean  @default(false)
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@map("documents")
+}
+
+// Workflow Models
+model Workflow {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  name        String
+  description String?
+  type        WorkflowType
+  status      WorkflowStatus @default(ACTIVE)
+  trigger     Json?
+  actions     Json[]
+  conditions  Json?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@map("workflows")
+}
+
+enum WorkflowType {
+  AUTOMATION
+  INTEGRATION
+  NOTIFICATION
+  APPROVAL
+  CUSTOM
+}
+
+enum WorkflowStatus {
+  ACTIVE
+  INACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+// Audit Log for tracking changes
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  tenantId    String   @db.Uuid
+  userId      String   @db.Uuid
+  action      String
+  entityType  String
+  entityId    String   @db.Uuid
+  oldValues   Json?
+  newValues   Json?
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  // Relations
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  
+  @@map("audit_logs")
+}

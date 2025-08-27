@@ -1,0 +1,50 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+
+patchesStrategicMerge:
+  - |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: kaldrix-web
+    spec:
+      replicas: 1
+      template:
+        spec:
+          containers:
+          - name: kaldrix-web
+            resources:
+              limits:
+                cpu: 500m
+                memory: 512Mi
+              requests:
+                cpu: 250m
+                memory: 256Mi
+  - |-
+    apiVersion: apps/v1
+    kind: Deployment
+    metadata:
+      name: kaldrix-auth
+    spec:
+      replicas: 1
+      template:
+        spec:
+          containers:
+          - name: kaldrix-auth
+            resources:
+              limits:
+                cpu: 500m
+                memory: 512Mi
+              requests:
+                cpu: 250m
+                memory: 256Mi
+
+configMapGenerator:
+  - name: kaldrix-config
+    behavior: merge
+    literals:
+      - NODE_ENV=staging
+      - FRONTEND_URL=https://staging.kaldrix.com
+      - API_URL=https://api-staging.kaldrix.com
